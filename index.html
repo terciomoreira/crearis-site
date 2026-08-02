@@ -319,7 +319,6 @@
     <!-- 3. MENU LATERAL -->
     <div class="sidebar">
         <div class="logo-container">
-            <!-- Link direto para o teu logo oficial fornecido no código do Streamlit -->
             <img src="https://github.com/terciomoreira/projeto_tmsystems/blob/main/logo.png.jpeg?raw=true" alt="Crearis Logo">
         </div>
         <hr>
@@ -391,7 +390,7 @@
                         <li><strong>Independência de Apps:</strong> Funciona diretamente no ecossistema global do WhatsApp.</li>
                         <li><strong>Pronto para o Mercado:</strong> Lançamento internacional com foco em eficiência.</li>
                     </ul>
-                    <a href="https://vio.creariscoretech.com/" target="_blank" class="btn-link">Visitar a Página do Vio</a>
+                    <a href="https://vio-app-1.onrender.com/" target="_blank" class="btn-link">Visitar a Página do Vio</a>
                 </div>
                 
                 <div id="tab2" class="tab-content">
@@ -415,19 +414,26 @@
             <div style="margin-top: 30px;">
                 <div class="form-container">
                     <form id="contactForm" onsubmit="handleFormSubmit(event)">
+                        <!-- Sua Chave de Acesso Web3Forms -->
+                        <input type="hidden" name="access_key" value="a5e70c70-a68a-426f-998e-d77ce7440310">
+                        
+                        <!-- Configurações Adicionais de Envio -->
+                        <input type="hidden" name="subject" value="🚀 Novo Pedido de Orçamento - Crearis Site">
+                        <input type="hidden" name="from_name" value="Site Crearis">
+
                         <div class="form-group">
                             <label>Nome Corporativo / Individual</label>
-                            <input type="text" class="form-control" required>
+                            <input type="text" name="name" class="form-control" placeholder="Seu nome ou da empresa" required>
                         </div>
                         <div class="form-group">
                             <label>E-mail de Contacto Global</label>
-                            <input type="email" class="form-control" required>
+                            <input type="email" name="email" class="form-control" placeholder="seuemail@exemplo.com" required>
                         </div>
                         <div class="form-group">
                             <label>Como é que as nossas soluções de IA podem potenciar a sua rotina ou negócio?</label>
-                            <textarea class="form-control" rows="5" required></textarea>
+                            <textarea name="message" class="form-control" rows="5" placeholder="Descreva o seu projeto ou necessidade..." required></textarea>
                         </div>
-                        <button type="submit" class="submit-btn">Enviar Mensagem</button>
+                        <button type="submit" id="btnSubmit" class="submit-btn">Enviar Mensagem</button>
                     </form>
                 </div>
             </div>
@@ -441,20 +447,16 @@
 
     </div>
 
-    <!-- SCRIPT DE INTERATIVIDADE (REPLACES STREAMLIT NAVIGATION AND FORMS) -->
+    <!-- SCRIPT DE INTERATIVIDADE -->
     <script>
         // Alternar entre Páginas do Menu Lateral
         function switchPage(pageId, button) {
-            // Esconder todas as seções
             document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-            // Remover estado ativo dos botões do menu
             document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
             
-            // Ativar seção e botão selecionados
             document.getElementById(pageId).classList.add('active');
             button.classList.add('active');
             
-            // Rolar para o topo da página automaticamente
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -467,11 +469,38 @@
             button.classList.add('active');
         }
 
-        // Manipular envio do Formulário com feedback visual idêntico ao Streamlit
-        function handleFormSubmit(event) {
+        // Envio Assíncrono via Fetch API para o Web3Forms
+        async function handleFormSubmit(event) {
             event.preventDefault();
-            alert("Mensagem enviada com sucesso! A equipa da Crearis entrará em contacto brevemente.");
-            document.getElementById('contactForm').reset();
+            
+            const btn = document.getElementById('btnSubmit');
+            const form = document.getElementById('contactForm');
+            
+            btn.disabled = true;
+            btn.innerText = "A enviar...";
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert("Mensagem enviada com sucesso! A equipa da Crearis entrará em contacto brevemente.");
+                    form.reset();
+                } else {
+                    alert("Ocorreu um erro ao enviar. Por favor, tente novamente.");
+                }
+            } catch (error) {
+                alert("Erro de conexão. Verifique sua internet e tente novamente.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Enviar Mensagem";
+            }
         }
     </script>
 </body>
